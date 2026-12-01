@@ -270,7 +270,7 @@ calc_arc_plc_payments <- function(data = NULL,
   # Load default data if not provided
   if (is.null(data)) {
     if (!quiet) cli::cli_inform("Using fsaArcPlcData dataset")
-    data("fsaArcPlcData", envir = environment())
+    data("fsaArcPlcData", package = "rfsa", envir = environment())
     data <- fsaArcPlcData
   }
 
@@ -380,7 +380,7 @@ calc_arc_plc_payments <- function(data = NULL,
   # pick it up unchanged. With the default (FALSE) this block is skipped and
   # behavior is unchanged.
   if (isTRUE(updated_base_acres)) {
-    data("fsaUpdatedBaseAcres", envir = environment())
+    data("fsaUpdatedBaseAcres", package = "rfsa", envir = environment())
     valid_scenarios <- unique(fsaUpdatedBaseAcres$scenario)
     if (length(base_acre_scenario) != 1 || !base_acre_scenario %in% valid_scenarios) {
       stop("base_acre_scenario must be one of: ",

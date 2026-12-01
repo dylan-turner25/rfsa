@@ -56,7 +56,7 @@
 #' @importFrom utils data
 #' @keywords internal
 get_plc_yield <- function(crop, program_year, crop_type = NULL, state = NULL, county = NULL, fips = NULL, quiet = FALSE) {
-  data("fsaPlcYields", envir = environment())
+  data("fsaPlcYields", package = "rfsa", envir = environment())
 
   # filter on crop and marketing year
   # note: plc average county yields aren't avaliable prior to 2018, so function defaults to 2018 for earlier years
@@ -296,7 +296,7 @@ get_arcco_benchmarks <- function(crop, program_year, benchmark_type = "yield", c
     return(olympic_average)
   }
 
-  data("fsaArcCoBenchmarks", envir = environment())
+  data("fsaArcCoBenchmarks", package = "rfsa", envir = environment())
 
   # filter on crop and marketing year
   # note: arc-co average county benchmarks aren't available prior to 2014, so function defaults to 2014 for earlier years
@@ -402,7 +402,7 @@ get_arcco_benchmarks <- function(crop, program_year, benchmark_type = "yield", c
 
       # Look up ERP using same logic as calc_arcco_payment
       tryCatch({
-        data("fsaEffectiveRefPrices", envir = environment())
+        data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
 
         if(program_year >= 2019){
           # First try the exact marketing year
@@ -440,7 +440,7 @@ get_arcco_benchmarks <- function(crop, program_year, benchmark_type = "yield", c
           }
         } else {
           # For program years before 2019, look up SRP as fallback
-          data("fsaEffectiveRefPrices", envir = environment())
+          data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
           srp_data = fsaEffectiveRefPrices %>%
             dplyr::filter(.data$crop == .env$crop, .data$program_year == 2019)
 
@@ -524,7 +524,7 @@ get_arcco_actual_revenue <- function(crop, program_year, mya_price, nmlr, crop_t
     stop("nmlr must be a numeric value")
   }
 
-  data("fsaArcCoBenchmarks", envir = environment())
+  data("fsaArcCoBenchmarks", package = "rfsa", envir = environment())
 
   # filter on crop and marketing year
   target_year <- ifelse(program_year <= 2014, 2014, program_year)
@@ -1410,7 +1410,7 @@ get_arcco_benchmarks_batch <- function(crop, program_year, benchmark_type = "yie
   }
 
   # FSA Data lookup mode - batch process
-  data("fsaArcCoBenchmarks", envir = environment())
+  data("fsaArcCoBenchmarks", package = "rfsa", envir = environment())
 
   # Determine column name
   column_name <- ifelse(benchmark_type == "yield", "oa_bench_mark_yield", "oa_bench_mark_price")
@@ -1499,7 +1499,7 @@ get_arcco_actual_revenue_batch <- function(crop, program_year, mya_price, nmlr,
   results <- numeric(n_rows)
 
   # Load ARC-CO data once
-  data("fsaArcCoBenchmarks", envir = environment())
+  data("fsaArcCoBenchmarks", package = "rfsa", envir = environment())
 
   # Vectorize the price comparison (actual yield × max(mya_price, nmlr))
   price_to_use <- pmax(mya_price, nmlr, na.rm = TRUE)

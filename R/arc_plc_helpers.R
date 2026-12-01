@@ -141,7 +141,7 @@ setup_fb18_parameters <- function(data) {
     return(data)
   }
 
-  data("fsaEffectiveRefPrices", envir = environment())
+  data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
   fb18_schedule <- fsaEffectiveRefPrices %>%
     dplyr::filter(.data$program_year == 2024) %>%
     dplyr::distinct(.data$crop, .data$crop_type,
@@ -302,7 +302,7 @@ calc_arcco_payment <- function(crop,
 
   # mya price
   if(is.null(mya_price)){
-    data("fsaMyaPrice", envir = environment())
+    data("fsaMyaPrice", package = "rfsa", envir = environment())
 
     mya_price = fsaMyaPrice %>%
       dplyr::filter(.data$crop == .env$crop, .data$marketing_year == .env$marketing_year)
@@ -323,7 +323,7 @@ calc_arcco_payment <- function(crop,
 
   # statutory reference price
   if(is.null(srp)){
-    data("fsaEffectiveRefPrices", envir = environment())
+    data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
 
     # First try the exact program year or 2019 for older years
     target_year <- ifelse(program_year <= 2019, 2019, program_year)
@@ -374,7 +374,7 @@ calc_arcco_payment <- function(crop,
       # Calculate ERP using helper function with historic MYA prices
       erp <- calc_effective_reference_price(mya_prices = historic_mya_prices, srp = srp, oa_pct = oa_pct, cap = cap)
     } else {
-      data("fsaEffectiveRefPrices", envir = environment())
+      data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
 
       if(program_year >= 2019){
         # First try the exact marketing year
@@ -423,7 +423,7 @@ calc_arcco_payment <- function(crop,
 
   # non marketing loan rate
   if(is.null(nmlr)){
-    data("fsaPlcPaymentRate", envir = environment())
+    data("fsaPlcPaymentRate", package = "rfsa", envir = environment())
 
     nmlr = fsaPlcPaymentRate %>%
       dplyr::filter(.data$crop == .env$crop, .data$marketing_year == .env$marketing_year)
@@ -633,9 +633,9 @@ calc_arcco_payment_vectorized <- function(crop,
   }
 
   # Load datasets once
-  data("fsaMyaPrice", envir = environment())
-  data("fsaEffectiveRefPrices", envir = environment())
-  data("fsaPlcPaymentRate", envir = environment())
+  data("fsaMyaPrice", package = "rfsa", envir = environment())
+  data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
+  data("fsaPlcPaymentRate", package = "rfsa", envir = environment())
 
   # MYA price lookup - truly vectorized
   if (is.null(mya_price)) {
@@ -1142,7 +1142,7 @@ calc_plc_payment <- function(crop,
 
   # mya price
   if(is.null(mya_price)){
-    data("fsaMyaPrice", envir = environment())
+    data("fsaMyaPrice", package = "rfsa", envir = environment())
 
     mya_price = fsaMyaPrice %>%
       dplyr::filter(.data$crop == .env$crop, .data$marketing_year == .env$marketing_year)
@@ -1163,7 +1163,7 @@ calc_plc_payment <- function(crop,
 
   # statutory reference price
   if(is.null(srp)){
-    data("fsaEffectiveRefPrices", envir = environment())
+    data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
 
     srp = fsaEffectiveRefPrices %>%
       dplyr::filter(.data$crop == .env$crop, .data$program_year == ifelse(.env$program_year <= 2019,2019, .env$program_year))
@@ -1200,7 +1200,7 @@ calc_plc_payment <- function(crop,
       # Calculate ERP using helper function with historic MYA prices
       erp <- calc_effective_reference_price(mya_prices = historic_mya_prices, srp = srp, oa_pct = oa_pct, cap = cap)
     } else {
-      data("fsaEffectiveRefPrices", envir = environment())
+      data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
 
       if(program_year >= 2019){
         erp = fsaEffectiveRefPrices %>%
@@ -1233,7 +1233,7 @@ calc_plc_payment <- function(crop,
 
   # non marketing loan rate
   if(is.null(nmlr)){
-    data("fsaPlcPaymentRate", envir = environment())
+    data("fsaPlcPaymentRate", package = "rfsa", envir = environment())
 
     nmlr = fsaPlcPaymentRate %>%
       dplyr::filter(.data$crop == .env$crop, .data$marketing_year == .env$marketing_year)
@@ -1391,9 +1391,9 @@ calc_plc_payment_vectorized <- function(crop,
   }
 
   # Load datasets once
-  data("fsaMyaPrice", envir = environment())
-  data("fsaEffectiveRefPrices", envir = environment())
-  data("fsaPlcPaymentRate", envir = environment())
+  data("fsaMyaPrice", package = "rfsa", envir = environment())
+  data("fsaEffectiveRefPrices", package = "rfsa", envir = environment())
+  data("fsaPlcPaymentRate", package = "rfsa", envir = environment())
 
   # MYA price lookup - truly vectorized
   if (is.null(mya_price)) {
