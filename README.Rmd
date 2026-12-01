@@ -48,7 +48,7 @@ citation("rfsa")
                    stringsAsFactors = FALSE)
   
   # fill in the dataframe with the dataset names, number of rows, number of columns, years, and description using the files in "./data"
-  for(f in list.files("./data", pattern = "\\.rda$")){
+  for(f in setdiff(list.files("./data", pattern = "\\.rda$"), "fsaCropAcreage.rda")){
     # load the dataset
     load(paste0("./data/", f))
     
@@ -80,7 +80,7 @@ citation("rfsa")
       min_year = ifelse(min_year < 2014, 2014, min_year)
     }
     max_year = max(years, na.rm = T)
-    years <- paste0( min_year, "-", max_year)
+    years <- if (is.finite(min_year) && is.finite(max_year)) paste0(min_year, "-", max_year) else "—"
     
     # get the dates on the file f
     file_info <- file.info(paste0("./data/", f))
@@ -91,38 +91,23 @@ citation("rfsa")
     # keep only the date part in d/m/y format
     last_modified <- format(last_modified, "%m/%d/%Y")
     
-    # find the folder in "/data-raw/fsaArcPlc/input_data" that matches the dataset name
-    folder <- list.files(path = "./data-raw/fsaArcPlc/input_data", pattern = name, full.names = TRUE)
-  
-    # if the folder exists, locate the file that contains `current_year` in the name
-    if(length(folder) > 0){
-      # find the file corresponding to the most recent year
-      current_year_file = NULL
-      current_year = 2030
-      while(length(current_year_file) == 0 && current_year > 2013){
-        # get the file that contains `current_year` in the name
-        current_year_file <- list.files(path = folder, pattern = paste0(current_year), full.names = TRUE)
-        # decrease the year
-        current_year <- current_year - 1
-      }
-      
-      if(length(current_year_file) == 0){
-        # if the file does not exist, set the date to NA
-        data_downlod_date <- NA
-      } else {
-        # if the file exists, get the last modified date of the file
-        file_info <- file.info(current_year_file)
-        
-        # get the last modified date
-        data_downlod_date <- file_info$mtime
-        
-        # keep only the date part in d/m/y format
-        data_downlod_date <- format(data_downlod_date, "%m/%d/%Y")
-      }
+    # The tracked log is available even when raw input folders are absent.
+    data_downlod_date <- NA_character_
+    log_file <- "data-raw/fsaArcPlc/input_data/download_log.csv"
+    if (file.exists(log_file)) {
+      download_log <- read.csv(log_file, stringsAsFactors = FALSE)
+      dates <- as.Date(substr(download_log$downloaded[download_log$dataset == name], 1, 10))
+      dates <- dates[!is.na(dates)]
+      if (length(dates)) data_downlod_date <- format(max(dates), "%m/%d/%Y")
     }
-      
-  
-    
+    # Acreage datasets: date of the newest FSA acreage file listed for download.
+    url_file <- "data-raw/fsaCropAcreage/fsa_acreage_urls.xlsx"
+    if (name %in% c("fsaCropAcreageCC", "fsaCoveredCommodityShares") && file.exists(url_file)) {
+      acreage_dates <- as.Date(readxl::read_xlsx(url_file)$date, origin = "1970-01-01")
+      data_downlod_date <- format(max(acreage_dates, na.rm = TRUE), "%m/%d/%Y")
+    }
+    if (is.na(data_downlod_date)) data_downlod_date <- "—"
+
     # add a row to the dataframe
     df <- rbind(df, data.frame(dataset = name,
                                 rows = rows,
@@ -174,7 +159,14 @@ df <- df[,c("Dataset", "Description", "Rows", "Years", "Last Updated", "Data Dow
 
 ```
 # Installation
-`rfsa` can be installed directly from GitHub using `remotes::install_github("dylan-turner25/rfsa", force = TRUE)`.
+`rfsa` can be installed directly from GitHub:
+
+```{r, eval=FALSE}
+options(timeout = 600)
+remotes::install_github("dylan-turner25/rfsa")
+```
+
+The dataset table below only lists the data sets that are bundled with the package. The all-crop acreage data is downloaded separately using `get_fsa_crop_acreage()`, which caches the file on your local machine after the first download.
 
 
 
@@ -192,7 +184,7 @@ head(fsaMyaPrice)
 
 ```
 
-The following table provides some information about the ARC and PLC specific data sets in the `rfsa` package. The `Last Updated` column indicates the last time the data set was updated in the package. The `Data Download Date` indicates the date that the raw input data for the current year was downloaded from the FSA website (this is important as these data sets are sometimes revised or contain projected values for in progress marketing years).
+The following table provides some information about the data sets bundled with the `rfsa` package. The `Last Updated` column indicates the last time the data set was updated in the package. The `Data Download Date` indicates the most recent date that raw FSA input files for the data set were downloaded, or for the crop acreage data sets, the date of the latest FSA acreage release used (this is important as these data sets are sometimes revised or contain projected values for in progress marketing years). A dash means no download is logged for that data set.
 
 ```{r, include = TRUE, echo = FALSE, cache=FALSE}
  knitr::kable(df) 
@@ -201,10 +193,10 @@ The following table provides some information about the ARC and PLC specific dat
 
 ## PLC Payment Calculations
 
-The `rfsa` package includes the `calc_plc_payment()` function for calculating Price Loss Coverage payments. Custom values for the various prices, percentages, yields, and other parameters can be specified, or the function can use default values based on the ARC and PLC data described above. The function requires a minimum of the `crop` and `program_year` arguments to be specified. If no other arguments are specified, the returned value will be the PLC payment for 1 base acre based on the national average of county level PLC yields (available in the `fsaPLcYields` data set).
+The `rfsa` package includes the `calc_plc_payment()` function for calculating Price Loss Coverage payments. Custom values for the various prices, percentages, yields, and other parameters can be specified, or the function can use default values based on the ARC and PLC data described above. The function requires a minimum of the `crop` and `program_year` arguments to be specified. If no other arguments are specified, the returned value will be the PLC payment for 1 base acre based on the national average of county level PLC yields (available in the `fsaPlcYields` data set).
 
 ```{r plc-example}
-# Calculate PLC payment for 1 base acre of corn in 2024 (based on national average of county level PLC yields).
+# Calculate PLC payment for 1 base acre of corn in 2019 (based on national average of county level PLC yields).
 payment <- calc_plc_payment(
   crop = "corn",
   program_year = 2019
@@ -222,7 +214,7 @@ The `rfsa` package includes the `calc_arcco_payment()` function for calculating 
 
 The following example leaves many of the parameters empty, which will generate a handful of warnings letting you know what types of assumptions and average values are used to generate a value. 
 ```{r arcco-example}
-# Calculate ARC-CO payment for 1 base acre of corn in 2023 (requires location)
+# Calculate ARC-CO payment for 1 base acre of corn in 2023 for a specific county
 payment <- calc_arcco_payment(
   crop = "corn",
   program_year = 2023,
@@ -238,7 +230,7 @@ print(paste("ARC-CO payment:", round(payment, 2)))
 
 # FSA Individual Payment Files
 
-The USDA Farm Service Agency provides access to [individual payment files](https://www.fsa.usda.gov/tools/informational/freedom-information-act-foia/electronic-reading-room/frequently-requested/payment-files) that contain payment information for programs administered by FSA. The data in these files can be accessed using the `get_fsa_payments()` function. This function pulls data from [pre-cleaned files](https://github.com/dylan-turner25/rfsa/releases/tag/v0.1.0) that are stored as GitHub Releases on the `rfsa` GitHub Repository. This approach minimizes memory overhead and compute time when only a small portion of the data is needed. The `get_fsa_payments()` function has several arguments that allow the user to filter the data. The `year` argument specifies the year of interest (can be a vector of multiple year), the `program` argument specifies the program of interest (ex: "ARC-CO","ARC-IC","PLC", "CRP"), and the `year_type` argument specifies whether to pull data that has been aggregated by `program_year` (i.e. the year corresponding to the event that prompted the payment), the `fiscal_year` (i.e. the Government fiscal year corresponding to the payment), or `payment_year` (i.e. the actual calendar year when funds were disbursed) . The `aggregation` argument specifies whether to aggregate the data at the `national`,`state`, `county`, or `individual` level. The first time that a combination of `year`, `program`, and `year_type` are specified will prompt the relevant files to be downloaded which will then be cached on your local machine. This means that depending on the quanity of data needed, the initial query may take some time, however, subsequent function calls for the same data will be much quicker. To remove all cached data use `clear_rfsa_cache()`. 
+The USDA Farm Service Agency provides access to [individual payment files](https://www.fsa.usda.gov/tools/informational/freedom-information-act-foia/electronic-reading-room/frequently-requested/payment-files) that contain payment information for programs administered by FSA. The data in these files can be accessed using the `get_fsa_payments()` function. This function pulls data from [pre-cleaned files](https://github.com/dylan-turner25/rfsa/releases) that are stored as GitHub Releases on the `rfsa` GitHub Repository. This approach minimizes memory overhead and compute time when only a small portion of the data is needed. The `get_fsa_payments()` function has several arguments that allow the user to filter the data. The `year` argument specifies the year of interest (can be a vector of multiple year), the `program` argument specifies the program of interest (ex: "ARC-CO","ARC-IC","PLC", "CRP"), and the `year_type` argument specifies whether to pull data that has been aggregated by program year (`"program"`, i.e. the year corresponding to the event that prompted the payment), fiscal year (`"fiscal"`, i.e. the Government fiscal year corresponding to the payment), or payment year (`"payment"`, i.e. the actual calendar year when funds were disbursed). The `aggregation` argument specifies whether to aggregate the data at the `national`,`state`, `county`, or `individual` level. The first time that a combination of `year`, `program`, and `year_type` are specified will prompt the relevant files to be downloaded which will then be cached on your local machine. This means that depending on the quanity of data needed, the initial query may take some time, however, subsequent function calls for the same data will be much quicker. To remove all cached data use `clear_rfsa_cache()`. 
 Below are several examples of how to use the `get_fsa_payments()` function.
 
 ```{r, include = TRUE, echo = TRUE, cache=FALSE}
@@ -352,7 +344,7 @@ knitr::kable(df)
 # Example Usage
 
 ## Plot payments made via the Conservation Reserve Program relative to total payments over time
-```{r, cache=TRUE, echo=TRUE, include=TRUE}
+```{r, cache=TRUE, echo=TRUE, include=TRUE, message=FALSE}
 library(rfsa)
 library(ggplot2)
 
@@ -372,7 +364,7 @@ data %>%
   scale_fill_manual(values = c("Conservation Reserve Program" = "forestgreen",
                                "Other" = "grey")) +
   labs(
-    title = "FSA Payments by Program (2004-2023)",
+    title = "FSA Payments by Program (2013-2023)",
     x = "Program Year",
     y = "Total Payments (Billions USD)",
     fill = "Program"
@@ -386,7 +378,7 @@ data %>%
 
 
 ## Plot county level payments made through the livestock indemnity program in program year 2023
-```{r, cache=TRUE, echo=TRUE, include=TRUE}
+```{r, cache=TRUE, echo=TRUE, include=TRUE, message=FALSE}
 library(ggplot2)
 library(maps)
 library(mapproj)
@@ -450,7 +442,7 @@ theme(
 ```
 
 ## Plot a histogram showing the number of programs individual payee's recieved payments from in program year 2020
-```{r, cache=TRUE, echo=TRUE, include=TRUE}
+```{r, cache=TRUE, echo=TRUE, include=TRUE, message=FALSE}
 library(rfsa)
 library(dplyr)
 library(ggplot2)
@@ -491,7 +483,7 @@ ggplot(data, aes(x = unique_programs)) +
 
 # FSA Crop Acreage Data
 
-The `rfsa` package includes the `fsaCropAcreageCC` dataset, which contains county-level planted acreage data for covered commodities eligible for FSA programs such as ARC and PLC. This dataset is compiled from FSA's publicly available [crop acreage data](https://www.fsa.usda.gov/tools/informational/freedom-information-act-foia/electronic-reading-room/frequently-requested/crop-acreage-data) and has been cleaned for easy analysis and merging with other FSA datasets.
+The `rfsa` package includes the `fsaCropAcreageCC` data set, which contains county-level planted acres for the covered commodities that are eligible for ARC and PLC, compiled from the [crop acreage data](https://www.fsa.usda.gov/tools/informational/freedom-information-act-foia/electronic-reading-room/frequently-requested/crop-acreage-data) that FSA publishes and cleaned so that it can be easily merged with the other FSA data sets in the package.
 
 ## Dataset Overview
 
@@ -618,4 +610,11 @@ ggplot(crop_use_summary, aes(x = reorder(intended_use, -pct_of_total), y = pct_o
 
 ## Additional Crop Acreage Datasets
 
-In addition to `fsaCropAcreageCC`, the package also includes `fsaCropAcreage`, which contains the complete FSA crop acreage dataset for all crops (not limited to covered commodities). This dataset has not been scrutinized to the same extent as `fsaCropAcreageCC` in terms of standardizing crop names and classifications but includes all crops reported to FSA. The package also includes `fsaCoveredCommodityShares`, a county-level dataset that calculates the proportion of total planted acres consisting of covered commodities. 
+In addition to `fsaCropAcreageCC`, `get_fsa_crop_acreage()` downloads the versioned all-crops data, which contains the complete FSA crop acreage dataset for all crops (not limited to covered commodities). This dataset has not been scrutinized to the same extent as `fsaCropAcreageCC` in terms of standardizing crop names and classifications but includes all crops reported to FSA. The package also includes `fsaCoveredCommodityShares`, a county-level dataset that calculates the proportion of total planted acres consisting of covered commodities.
+
+```{r, eval=FALSE}
+get_fsa_crop_acreage(year = 2026, state = "ND")
+list_crop_acreage_versions()
+# Pin an available release for reproducible analysis:
+get_fsa_crop_acreage(version = "2026-11-10")
+```

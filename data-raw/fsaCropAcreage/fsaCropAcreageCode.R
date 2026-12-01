@@ -343,7 +343,8 @@ usethis::use_data(fsaCoveredCommodityShares, overwrite = TRUE)
 
 
 # export fsaCropAcreage
-usethis::use_data(fsaCropAcreage, overwrite = TRUE)
+dir.create("./output", showWarnings = FALSE)
+saveRDS(fsaCropAcreage, "./output/fsaCropAcreage.rds", compress = "xz")
 
 
 

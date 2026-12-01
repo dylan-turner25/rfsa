@@ -28,3 +28,15 @@ AGENTS.md
 CLAUDE.md
 info.md
 JOURNAL.md
+
+# Build output and raw inputs retained locally in Dropbox
+..Rcheck/
+*.Rcheck/
+docs/
+**/.Rhistory
+**/.DS_Store
+data-raw/fsaArcPlc/input_data/**
+!data-raw/fsaArcPlc/input_data/download_log.csv
+data-raw/fsaUpdatedBaseAcres/s*/
+data-raw/fsaArcPlc/supplementary_files/*.pdf
+data-raw/fsaCropAcreage/output/

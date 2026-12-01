@@ -31,7 +31,7 @@ understanding the proportion of agricultural activity in each county that is dir
 toward program-eligible crops.
 }
 \details{
-This dataset aggregates data from \code{fsaCropAcreage} to calculate the share of
+This dataset aggregates data from \code{\link{get_fsa_crop_acreage}()} to calculate the share of
 total planted acres in each county that consist of covered commodities. Covered
 commodities are those eligible for ARC and PLC programs and include major crops
 like corn, soybeans, wheat, cotton, rice, and others.
@@ -40,7 +40,7 @@ Coverage begins with crop year 2012. FSA's Not Planted reporting category was
 available in 2011 and 2012 only. Because the denominator uses reported planted
 acres, the reporting change affects comparisons of 2012 shares with later
 years. The source categories are preserved without reallocating not-planted
-acres to planted acres. See \code{fsaCropAcreage} for details.
+acres to planted acres. See \code{\link{get_fsa_crop_acreage}()} for details.
 
 The covered commodity share can be used as an indicator of:
 \itemize{

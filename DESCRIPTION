@@ -1,6 +1,6 @@
 Package: rfsa
 Title: Data on programs administered by the USDA, Farm Service Agency
-Version: 0.0.0.9000
+Version: 0.0.0.9001
 Author: Dylan Turner <dylan.turner3@outlook.com>
 Maintainer: Dylan Turner <dylan.turner3@outlook.com>
 Authors@R: 

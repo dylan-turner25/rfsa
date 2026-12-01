@@ -518,55 +518,6 @@
 
 
 
-#' FSA County-Level Crop Acreage Data - All Crops
-#'
-#' A comprehensive FSA crop acreage dataset containing county-level planted acreage data
-#' for all crops reported to FSA. This dataset includes both covered commodities eligible
-#' for FSA programs and other crops, providing a complete picture of county-level planting
-#' decisions and agricultural land use.
-#'
-#' @format A tibble with 16 variables:
-#' \describe{
-#'   \item{fips}{character. Five-digit combined state+county FIPS code.}
-#'   \item{state}{character. Full name of the state.}
-#'   \item{county}{character. Name of the county.}
-#'   \item{crop}{character. Name of the crop (e.g., "corn", "soybeans", "wheat", "rice", "cotton", "alfalfa", "hay").}
-#'   \item{crop_type}{character. Crop subtype classification where applicable (e.g., "long grain", "short/medium grain", "temperate japonica" for rice; "upland", "extra long staple" for cotton; "large", "small" for chickpeas). NA for crops without relevant subtypes.}
-#'   \item{irrigation_practice}{character. Irrigation practice indicator ("Y" for irrigated, "N" for non-irrigated).}
-#'   \item{planted_acres}{numeric. Total acres planted for the crop in the county.}
-#'   \item{volunteer_acres}{numeric. Acres of volunteer crop (self-seeded from previous season).}
-#'   \item{failed_acres}{numeric. Acres that were planted but failed to produce a crop.}
-#'   \item{prevented_acres}{numeric. Acres where planting was prevented due to weather or other conditions.}
-#'   \item{not_planted_acres}{numeric. Acres reported under FSA's Not Planted category, which was available in 2011 and 2012 only.}
-#'   \item{planted_and_failed_acres}{numeric. Total of planted plus failed acres.}
-#'   \item{crop_yr}{numeric. Crop year.}
-#'   \item{intended_use}{character. Intended use category for the crop (e.g., "Grain", "Silage", "Grazing", "Dry Edible"). May be NA if not specified.}
-#'   \item{rma_crop_code}{numeric. RMA (Risk Management Agency) crop code for commodity identification and cross-agency alignment.}
-#'   \item{rma_type_code}{character. RMA crop type code for insurance classification. May be NA for crops without subtypes.}
-#' }
-#'
-#' @details
-#' This dataset includes all crops reported to FSA, not just covered commodities. For a
-#' dataset filtered to only covered commodities eligible for ARC/PLC programs, see
-#' \code{fsaCropAcreageCC}.
-#'
-#' Coverage begins with crop year 2012. Only the latest release for each crop year
-#' is included; the 2012 observations use the final January 2013 release. All six
-#' published 2012 releases are retained separately in the data-raw download and
-#' cleaned-data caches.
-#'
-#' FSA's Not Planted reporting category was available in 2011 and 2012 only.
-#' Values are preserved as reported. This reporting change affects comparisons
-#' of total planted acreage and covered-commodity shares between 2012 and later
-#' years, especially for grass and other non-crop land uses.
-#'
-#' To view code used to generate this dataset, see `./data-raw/fsaCropAcreage/fsaCropAcreageCode.R`
-#'
-#' @usage data(fsaCropAcreage)
-#' @source \url{https://www.fsa.usda.gov/tools/informational/freedom-information-act-foia/electronic-reading-room/frequently-requested/crop-acreage-data}
-"fsaCropAcreage"
-
-
 #' FSA County-Level Crop Acreage Data - Covered Commodities Only
 #'
 #' A subset of the comprehensive FSA crop acreage dataset containing county-level planted
@@ -596,11 +547,11 @@
 #'
 #' @details
 #' This dataset is filtered to include only covered commodities. For the complete dataset
-#' including all crops, see \code{fsaCropAcreage}.
+#' including all crops, see \code{\link{get_fsa_crop_acreage}()}.
 #'
 #' Coverage begins with crop year 2012 and uses the latest release for each crop
 #' year. The 2012 observations use the final January 2013 release. See
-#' \code{fsaCropAcreage} for the historical reporting-category caveat. The covered
+#' \code{\link{get_fsa_crop_acreage}()} for the historical reporting-category caveat. The covered
 #' commodity classification does not imply that ARC/PLC operated before 2014.
 #'
 #' To view code used to generate this dataset, see `./data-raw/fsaCropAcreage/fsaCropAcreageCode.R`
@@ -631,7 +582,7 @@
 #' }
 #'
 #' @details
-#' This dataset aggregates data from \code{fsaCropAcreage} to calculate the share of
+#' This dataset aggregates data from \code{\link{get_fsa_crop_acreage}()} to calculate the share of
 #' total planted acres in each county that consist of covered commodities. Covered
 #' commodities are those eligible for ARC and PLC programs and include major crops
 #' like corn, soybeans, wheat, cotton, rice, and others.
@@ -640,7 +591,7 @@
 #' available in 2011 and 2012 only. Because the denominator uses reported planted
 #' acres, the reporting change affects comparisons of 2012 shares with later
 #' years. The source categories are preserved without reallocating not-planted
-#' acres to planted acres. See \code{fsaCropAcreage} for details.
+#' acres to planted acres. See \code{\link{get_fsa_crop_acreage}()} for details.
 #'
 #' The covered commodity share can be used as an indicator of:
 #' \itemize{

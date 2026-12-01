@@ -39,11 +39,11 @@ has been cleaned for easy merging with other FSA datasets that contain data on c
 }
 \details{
 This dataset is filtered to include only covered commodities. For the complete dataset
-including all crops, see \code{fsaCropAcreage}.
+including all crops, see \code{\link{get_fsa_crop_acreage}()}.
 
 Coverage begins with crop year 2012 and uses the latest release for each crop
 year. The 2012 observations use the final January 2013 release. See
-\code{fsaCropAcreage} for the historical reporting-category caveat. The covered
+\code{\link{get_fsa_crop_acreage}()} for the historical reporting-category caveat. The covered
 commodity classification does not imply that ARC/PLC operated before 2014.
 
 To view code used to generate this dataset, see \code{./data-raw/fsaCropAcreage/fsaCropAcreageCode.R}
