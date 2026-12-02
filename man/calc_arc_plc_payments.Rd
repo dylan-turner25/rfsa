@@ -17,7 +17,7 @@ calc_arc_plc_payments(
   county = NULL,
   aggregate_level = "total",
   updated_base_acres = FALSE,
-  base_acre_scenario = "s1",
+  base_acre_scenario = "s1_bench",
   quiet = FALSE
 )
 }
@@ -91,7 +91,11 @@ panel row is dropped with a warning. Default FALSE (existing base only).}
 
 \item{base_acre_scenario}{Character scalar. Which base-acre update scenario to
 use when \code{updated_base_acres = TRUE}; one of the scenarios in
-\code{\link{fsaUpdatedBaseAcres}} ("s1"-"s8"). Default "s1" (main scenario).}
+\code{\link{fsaUpdatedBaseAcres}} ("s1_bench", "s1"-"s8"). Default
+"s1_bench": the ARPC white paper scenario (s1) with each state's total
+benchmarked to the additional base FSA announced for that state. Use "s1"
+to reproduce ARPC White Paper 2026-03 or rfsa results before this change.
+See \code{\link{fsaUpdatedBaseAcres}} for the method and its limitations.}
 
 \item{quiet}{Logical. If TRUE, suppresses warning messages and progress output
 (default: FALSE).}

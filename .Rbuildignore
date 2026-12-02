@@ -14,4 +14,8 @@ README_cache
 ^ISSUE_TRACKER\.md$
 ^KNOWN_ISSUES_.*\.md$
 ^BUG_REPORT_.*\.md$
+^CLAUDE\.md$
+^AGENTS\.md$
+^JOURNAL\.md$
+^info\.md$
 ^\.\.Rcheck$

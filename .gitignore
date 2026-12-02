@@ -28,6 +28,9 @@ AGENTS.md
 CLAUDE.md
 info.md
 JOURNAL.md
+BUG_REPORT_*.md
+ISSUE_TRACKER.md
+KNOWN_ISSUES_*.md
 
 # Build output and raw inputs retained locally in Dropbox
 ..Rcheck/
@@ -38,5 +41,11 @@ docs/
 data-raw/fsaArcPlc/input_data/**
 !data-raw/fsaArcPlc/input_data/download_log.csv
 data-raw/fsaUpdatedBaseAcres/s*/
+!data-raw/fsaUpdatedBaseAcres/s1_bench/
+data-raw/fsaUpdatedBaseAcres/fsa_state_releases/raw_html/
+data-raw/fsaUpdatedBaseAcres/fsa_state_releases/.offline-tests-*/
+data-raw/fsaUpdatedBaseAcres/fsa_state_releases/*.csv
+!data-raw/fsaUpdatedBaseAcres/fsa_state_releases/fsa_state_additional_base_2026.csv
+!data-raw/fsaUpdatedBaseAcres/fsa_state_releases/fetch_log.csv
 data-raw/fsaArcPlc/supplementary_files/*.pdf
 data-raw/fsaCropAcreage/output/

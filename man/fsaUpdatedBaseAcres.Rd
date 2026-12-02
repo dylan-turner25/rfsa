@@ -12,7 +12,8 @@ A data frame with four variables:
 \code{fsaArcPlcData}; RMA sub-types such as chickpeas and rice are
 collapsed to the whole crop).}
 \item{scenario}{character. Policy-interpretation scenario, one of
-\code{"s1"}-\code{"s8"} (\code{"s1"} is the main scenario).}
+\code{"s1_bench"} (default in \code{calc_arc_plc_payments}) or
+\code{"s1"}-\code{"s8"}.}
 \item{additional_base_acres}{numeric. Estimated additional base acres for
 the county-crop under the 2026 update (acres).}
 }
@@ -27,10 +28,11 @@ data(fsaUpdatedBaseAcres)
 Estimated ADDITIONAL ARC/PLC base acres allocated to each county-crop under
 the One Big Beautiful Bill Act (OBBBA) base-acre update, effective the 2026
 crop year. Values are the net new base acres on top of a county-crop's
-existing base; they do not include existing base acreage. Provided for eight
-policy-interpretation scenarios (\code{s1}-\code{s8}); \code{s1} is the main
-scenario. Used by \code{\link{calc_arc_plc_payments}} when
-\code{updated_base_acres = TRUE} to expand the enrolled base that 2026+
+existing base; they do not include existing base acreage. Provided for nine
+scenarios: eight policy interpretations of the statutory formula
+(\code{s1}-\code{s8}; \code{s1} is ARPC White Paper 2026-03) and
+\code{s1_bench}, the default. Used by \code{\link{calc_arc_plc_payments}}
+when \code{updated_base_acres = TRUE} to expand the enrolled base that 2026+
 payments are computed on.
 }
 \details{
@@ -40,5 +42,26 @@ farm acres), less existing base as of 2024-09-30, prorated so the national
 total does not exceed the 30 million acre cap. Snapshotted from the
 \code{proj-base-vs-planted-acres} project; regenerate via
 \code{./data-raw/fsaUpdatedBaseAcres/fsaUpdatedBaseAcres.R}.
+
+\strong{s1_bench} keeps s1's county x crop distribution within each state
+and scales each state's total to the additional base FSA announced in its
+October 2026 state news releases (frozen in
+\code{./data-raw/fsaUpdatedBaseAcres/fsa_state_releases/}). s1 applies the
+formula with each county treated as one farm, while FSA applies it farm by
+farm, so the state misses are treated as aggregation bias. States with an
+exact figure match it. States with no usable figure (OR, UT, WV, NH, RI) get
+s1 times the pooled ratio of FSA to s1 over the 42 states with an exact or
+rounded figure (sum of figures divided by sum of s1, about 1.007). AZ and NY
+("over" a figure) get the larger of the figure and that value. The
+eleven states with a rounded figure share one adjustment (about -3.2 percent) so
+that the national total is exactly 30 million acres. Additional base on
+county-crops with no 2026 \code{fsaArcPlcData} row is moved to other
+county-crops of the same crop in the same state; HI and the territories have
+no panel rows and get none. Built by
+\code{./data-raw/fsaUpdatedBaseAcres/s1_bench/build_s1_bench.R}.
+Limitations: crop and county mix within a state are s1's (apart from the
+moved off-panel acres, about 9,700 acres nationally); rounded,
+lower-bound and missing state figures are approximations; it is a stopgap
+until FSA publishes 2026 enrolled base by county and crop.
 }
 \keyword{datasets}

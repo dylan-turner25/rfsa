@@ -644,6 +644,7 @@ test_that("payment_type = 'sum' equals plc + arc", {
 test_that("updated_base_acres adds the scenario's base, less unmatched county-crops", {
   data("fsaUpdatedBaseAcres", envir = environment())
   data("fsaArcPlcData", envir = environment())
+  # s1 has county-crops with no 2026 panel row, so this exercises the drop path.
   ub <- fsaUpdatedBaseAcres %>%
     dplyr::filter(scenario == "s1") %>%
     dplyr::mutate(fips = as.numeric(fips))
@@ -658,10 +659,11 @@ test_that("updated_base_acres adds the scenario's base, less unmatched county-cr
 
   base <- calc_arc_plc_payments(program_year = 2026, aggregate_level = "none",
                                 quiet = TRUE)
+  expect_gt(nrow(unmatched), 0)
   expect_warning(
     updated <- calc_arc_plc_payments(program_year = 2026, aggregate_level = "none",
-                                     updated_base_acres = TRUE),
-    if (nrow(unmatched) > 0) "no 2026 panel row" else NA)
+                                     updated_base_acres = TRUE, base_acre_scenario = "s1"),
+    "no 2026 panel row")
 
   expect_equal(enrolled(updated) - enrolled(base),
                sum(ub$additional_base_acres) - sum(unmatched$additional_base_acres),
@@ -679,7 +681,8 @@ test_that("updated_base_acres places base on county-crops with no enrollment", {
     dplyr::ungroup() %>%
     dplyr::distinct(fips, crop) %>%
     dplyr::inner_join(fsaUpdatedBaseAcres %>%
-                        dplyr::filter(scenario == "s1", additional_base_acres > 0) %>%
+                        dplyr::filter(scenario == formals(calc_arc_plc_payments)$base_acre_scenario,
+                                      additional_base_acres > 0) %>%
                         dplyr::mutate(fips = as.numeric(fips)),
                       by = c("fips", "crop")) %>%
     dplyr::slice(1)

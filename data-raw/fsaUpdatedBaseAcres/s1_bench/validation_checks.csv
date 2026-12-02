@@ -1,0 +1,11 @@
+"check","passed"
+"national_total_30M_within_1e-6",TRUE
+"every_exact_target_within_1e-6",TRUE
+"rounded_targets_one_common_adjustment",TRUE
+"no_figure_states_equal_s1_times_avg_factor",TRUE
+"lower_bounds_equal_max_of_bound_and_s1_times_avg_factor",TRUE
+"every_state_final_equals_bench_total",TRUE
+"no_NA_nonfinite_or_negative_acres",TRUE
+"all_keys_in_2026_panel",TRUE
+"unique_county_crop_keys",TRUE
+"within_state_shares_equal_placed_s1",TRUE

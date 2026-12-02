@@ -24,6 +24,7 @@ Imports:
   utils
 LazyData: false
 Suggests:
+    callr,
     testthat (>= 3.0.0),
     knitr,
     rmarkdown,

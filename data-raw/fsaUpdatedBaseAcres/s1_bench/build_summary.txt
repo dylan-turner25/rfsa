@@ -1,0 +1,121 @@
+S1_BENCH BUILD 2026-12-01 20:16:48 UTC 
+rfsa 0.0.0.9001 
+S1 rows: 17631  positive: 13379  total: 30,000,000 
+Targets: 42 exact/rounded totaling 29,178,874.30 ; lower bounds: AZ>=88700, NY>=599000 
+Average benchmark factor (42 states): 1.0070511 ; common adjustment to rounded figures: 0.96752535 (-3.247%) 
+
+Placement: 28 S1 keys off the 2026 panel, 15,415.4 acres
+               method keys    acres
+         leaves_state   13 5764.816
+ same_state_same_crop   15 9650.572
+
+S1 fit to the 42 fixed targets before benchmarking:
+ n_states   s1_sum  fsa_sum rmse_acres correlation mean_abs_log_ratio
+       42 28974573 29178874   311136.5   0.9184794           0.556665
+
+Per state:
+ state_abb   precision fsa_new_base_acres      s1_total  s1_placed scale_factor final_total pct_change_vs_s1                        rule
+        AK     rounded            1500.00    6700.47382    6700.47     0.216595     1451.29       -78.340517 fsa_figure_rounded_adjusted
+        AL       exact          354951.80  161216.87242  161216.87     2.201704   354951.80       120.170380            fsa_figure_exact
+        AR       exact          241682.63  291723.43587  291723.44     0.828465   241682.63       -17.153509            fsa_figure_exact
+        AZ lower_bound           88700.00   72624.21097   72624.21     1.221356    88700.00        22.135578          set_to_lower_bound
+        CA       exact          252246.00  100308.57707  100308.58     2.514700   252246.00       151.470021            fsa_figure_exact
+        CO       exact          528053.54  568252.68231  568252.68     0.929258   528053.54        -7.074167            fsa_figure_exact
+        CT       exact            7079.51   26557.85826   26557.86     0.266569     7079.51       -73.343069            fsa_figure_exact
+        DE       exact           37733.00   15498.21139   15498.21     2.434668    37733.00       143.466804            fsa_figure_exact
+        FL       exact          173600.00  124683.59946  124683.60     1.392324   173600.00        39.232426            fsa_figure_exact
+        GA       exact          451500.70   97477.09816   97477.10     4.631864   451500.70       363.186439            fsa_figure_exact
+        GU   no_figure                 NA       3.54715       0.00           NA        0.00      -100.000000          no_placed_s1_acres
+        HI   no_figure                 NA    4853.97072       0.00           NA        0.00      -100.000000          no_placed_s1_acres
+        IA     rounded         1490000.00 1602577.20205 1602577.20     0.899559  1441612.77       -10.044099 fsa_figure_rounded_adjusted
+        ID       exact          490582.06  372877.39788  372877.40     1.315666   490582.06        31.566585            fsa_figure_exact
+        IL       exact         1029974.00  898586.31152  898586.31     1.146216  1029974.00        14.621599            fsa_figure_exact
+        IN       exact          805937.00  535259.29671  535259.30     1.505695   805937.00        50.569454            fsa_figure_exact
+        KS     rounded         1670000.00 1184640.45824 1184640.46     1.363931  1615767.33        36.393057 fsa_figure_rounded_adjusted
+        KY       exact         1062011.00  985056.89338  985056.89     1.078121  1062011.00         7.812148            fsa_figure_exact
+        LA       exact          342047.00  226351.16574  226351.17     1.511134   342047.00        51.113425            fsa_figure_exact
+        MA       exact            5742.87    3325.59634    3325.60     1.726869     5742.87        72.686923            fsa_figure_exact
+        MD       exact          149385.00   85436.25492   85436.25     1.748497   149385.00        74.849659            fsa_figure_exact
+        ME       exact           34237.00   29325.81823   29325.82     1.167470    34237.00        16.746956            fsa_figure_exact
+        MI       exact         1032296.00  567575.82755  567575.83     1.818781  1032296.00        81.878077            fsa_figure_exact
+        MN     rounded         1700000.00 2207759.36351 2207759.36     0.745006  1644793.09       -25.499440 fsa_figure_rounded_adjusted
+        MO       exact         1666823.89 1927281.53416 1927281.53     0.864858  1666823.89       -13.514250            fsa_figure_exact
+        MS       exact          502247.00  484737.28609  484737.29     1.036122   502247.00         3.612207            fsa_figure_exact
+        MT     rounded         1300000.00 1683057.07093 1683057.07     0.747320  1257782.95       -25.267956 fsa_figure_rounded_adjusted
+        NC       exact          573817.00  307954.76670  307954.77     1.863316   573817.00        86.331586            fsa_figure_exact
+        ND     rounded         2000000.00 2884468.37083 2884468.37     0.670852  1935050.69       -32.914824 fsa_figure_rounded_adjusted
+        NE     rounded         1900000.00 1482486.05255 1482486.05     1.240010  1838298.16        24.001042 fsa_figure_rounded_adjusted
+        NH   no_figure                 NA    5104.50549    5104.51     1.007051     5140.50         0.705106         s1_times_avg_factor
+        NJ       exact           60928.90   35730.74406   35730.74     1.705223    60928.90        70.522338            fsa_figure_exact
+        NM       exact          103759.00  155619.85209  155619.85     0.666747   103759.00       -33.325345            fsa_figure_exact
+        NV     rounded           30600.00  150775.03000  150775.03     0.196361    29606.28       -80.363940 fsa_figure_rounded_adjusted
+        NY lower_bound          599000.00  359469.82259  359469.82     1.666343   599000.00        66.634294          set_to_lower_bound
+        OH       exact          885393.00  622062.68358  622062.68     1.423318   885393.00        42.331798            fsa_figure_exact
+        OK       exact          279000.00  850609.53968  850609.54     0.328000   279000.00       -67.199992            fsa_figure_exact
+        OR   no_figure                 NA  270491.23016  270491.23     1.007051   272398.48         0.705106         s1_times_avg_factor
+        PA       exact          693737.00  418431.18176  418431.18     1.657948   693737.00        65.794766            fsa_figure_exact
+        PR   no_figure                 NA     879.59560       0.00           NA        0.00      -100.000000          no_placed_s1_acres
+        RI   no_figure                 NA    1041.80792    1041.81     1.007051     1049.15         0.705106         s1_times_avg_factor
+        SC       exact          181897.00   32681.21653   32681.22     5.565796   181897.00       456.579648            fsa_figure_exact
+        SD     rounded         2100000.00 2156776.63057 2156776.63     0.942055  2031803.23        -5.794453 fsa_figure_rounded_adjusted
+        TN       exact          637674.00  624241.31685  624241.32     1.021518   637674.00         2.151841            fsa_figure_exact
+        TX     rounded         1700000.00 2668716.37924 2668716.38     0.616324  1644793.09       -38.367632 fsa_figure_rounded_adjusted
+        UT   no_figure                 NA  272189.59579  272189.60     1.007051   274108.82         0.705106         s1_times_avg_factor
+        VA       exact          346767.00  450645.37760  450645.38     0.769490   346767.00       -23.051025            fsa_figure_exact
+        VI   no_figure                 NA      27.70228       0.00           NA        0.00      -100.000000          no_placed_s1_acres
+        VT       exact           48501.23   82798.22085   82798.22     0.585776    48501.23       -41.422377            fsa_figure_exact
+        WA     rounded          220000.00   56408.52682   56408.53     3.773465   212855.58       277.346455 fsa_figure_rounded_adjusted
+        WI       exact         1988344.80 1495841.46687 1495841.47     1.329248  1988344.80        32.924835            fsa_figure_exact
+        WV   no_figure                 NA   38741.12922   38741.13     1.007051    39014.30         0.705106         s1_times_avg_factor
+        WY       exact           98825.37  312059.23953  312059.24     0.316688    98825.37       -68.331215            fsa_figure_exact
+
+Rounded figures after the common adjustment:
+ state_abb          as_printed fsa_new_base_acres final_total target_error rounding_band within_rounding_band
+        AK approximately 1,500               1500     1451.29      -48.712            50                 TRUE
+        IA        1.49 million            1490000  1441612.77   -48387.233          5000                FALSE
+        KS        1.67 million            1670000  1615767.33   -54232.670          5000                FALSE
+        MN         1.7 million            1700000  1644793.09   -55206.910         50000                FALSE
+        MT         1.3 million            1300000  1257782.95   -42217.049         50000                 TRUE
+        ND           2 million            2000000  1935050.69   -64949.305        500000                 TRUE
+        NE         1.9 million            1900000  1838298.16   -61701.840         50000                FALSE
+        NV       nearly 30,600              30600    29606.28     -993.724            50                FALSE
+        SD         2.1 million            2100000  2031803.23   -68196.771         50000                FALSE
+        TX         1.7 million            1700000  1644793.09   -55206.910         50000                FALSE
+        WA      nearly 220,000             220000   212855.58    -7144.424          5000                FALSE
+
+National crop mix:
+          crop     s1_acres s1_bench_acres      s1_share s1_bench_share pct_change
+          corn 10150667.353   11091440.209 0.33835557845  0.36971467365    9.26809
+      soybeans  8305391.404    8885829.067 0.27684638014  0.29619430223    6.98869
+         wheat  7142508.139    6044874.930 0.23808360462  0.20149583099  -15.36762
+        cotton  1338905.312    1197413.738 0.04463017708  0.03991379128  -10.56771
+        barley   715803.714     585210.888 0.02386012381  0.01950702960  -18.24422
+          oats   597970.799     564647.627 0.01993235998  0.01882158758   -5.57271
+ grain sorghum   463403.503     441373.427 0.01544678344  0.01471244758   -4.75397
+     sunflower   347851.019     295411.241 0.01159503397  0.00984704138  -15.07536
+        canola   289936.623     214555.860 0.00966455409  0.00715186201  -25.99905
+       peanuts    92423.086     189422.117 0.00308076954  0.00631407057  104.95108
+      dry peas   229040.387     186292.260 0.00763467956  0.00620974199  -18.66401
+          rice   125167.710     138624.854 0.00417225701  0.00462082848   10.75129
+       lentils   106331.200      86181.060 0.00354437333  0.00287270201  -18.95035
+     safflower    44090.392      38423.594 0.00146967972  0.00128078645  -12.85268
+       mustard    23720.654      18834.952 0.00079068846  0.00062783174  -20.59683
+      flaxseed    11831.797       9217.463 0.00039439323  0.00030724876  -22.09583
+        sesame    10158.591       6335.863 0.00033861971  0.00021119545  -37.63049
+      rapeseed     2823.918       4086.127 0.00009413061  0.00013620424   44.69708
+     chickpeas     1765.179       1684.366 0.00005883930  0.00005614552   -4.57819
+        crambe      209.219        140.355 0.00000697395  0.00000467849  -32.91482
+
+Final: rows 13351  total 30000000.000 
+
+                                                   check passed
+                          national_total_30M_within_1e-6   TRUE
+                          every_exact_target_within_1e-6   TRUE
+                   rounded_targets_one_common_adjustment   TRUE
+              no_figure_states_equal_s1_times_avg_factor   TRUE
+ lower_bounds_equal_max_of_bound_and_s1_times_avg_factor   TRUE
+                    every_state_final_equals_bench_total   TRUE
+                       no_NA_nonfinite_or_negative_acres   TRUE
+                                  all_keys_in_2026_panel   TRUE
+                                 unique_county_crop_keys   TRUE
+                     within_state_shares_equal_placed_s1   TRUE
