@@ -610,7 +610,7 @@ ggplot(crop_use_summary, aes(x = reorder(intended_use, -pct_of_total), y = pct_o
 
 ## Additional Crop Acreage Datasets
 
-In addition to `fsaCropAcreageCC`, `get_fsa_crop_acreage()` downloads the versioned all-crops data, which contains the complete FSA crop acreage dataset for all crops (not limited to covered commodities). This dataset has not been scrutinized to the same extent as `fsaCropAcreageCC` in terms of standardizing crop names and classifications but includes all crops reported to FSA. The package also includes `fsaCoveredCommodityShares`, a county-level dataset that calculates the proportion of total planted acres consisting of covered commodities.
+In addition to `fsaCropAcreageCC`, `get_fsa_crop_acreage()` downloads the versioned all-crops data, which contains the complete FSA crop acreage dataset for all crops (not limited to covered commodities). Use `releases = "all"` to include earlier in-season releases in versions from December 2026 onward; group by `release_date` when summing acres to avoid double counting. This dataset has not been scrutinized to the same extent as `fsaCropAcreageCC` in terms of standardizing crop names and classifications but includes all crops reported to FSA. The package also includes `fsaCoveredCommodityShares`, a county-level dataset that calculates the proportion of total planted acres consisting of covered commodities.
 
 ```{r, eval=FALSE}
 get_fsa_crop_acreage(year = 2026, state = "ND")

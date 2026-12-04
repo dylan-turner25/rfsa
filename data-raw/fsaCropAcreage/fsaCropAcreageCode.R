@@ -167,6 +167,14 @@ fsaCropAcreage <- list.files(paste0("./Cleaned_Data"),
   map(readRDS) %>%
   bind_rows()
 
+# drop blank padding rows (some workbooks run to Excel's row limit). These have
+# no fips and no crop; real rows have at least one (Puerto Rico 2019 lacks fips,
+# some 2026 in-season rows lack a crop name).
+blank_rows <- is.na(fsaCropAcreage$fips) & is.na(fsaCropAcreage$crop)
+stopifnot(sum(suppressWarnings(as.numeric(fsaCropAcreage$planted_acres[blank_rows])),
+              na.rm = TRUE) == 0)
+fsaCropAcreage <- fsaCropAcreage[!blank_rows, ]
+
 
 # get a vector of covered commodities
 data("fsaPlcYields")
@@ -218,15 +226,10 @@ for(k in seq_len(ncol(fsaCropAcreage))){
 }
 
 # create a current release column
-dates <- distinct(fsaCropAcreage %>% select(crop_yr, release_date)) %>%
+fsaCropAcreage <- fsaCropAcreage %>%
   group_by(crop_yr) %>%
-  summarize(max_date = max(release_date))
-
-fsaCropAcreage$current_release <- F
-fsaCropAcreage$current_release[which(fsaCropAcreage$release_date %in% dates$max_date)] <- T
-
-
-fsaCropAcreage <- fsaCropAcreage %>% filter(current_release == T)
+  mutate(current_release = release_date == max(release_date)) %>%
+  ungroup()
 
 
 ## handle crop and type names  ------------------------------------------------------------------------
@@ -257,7 +260,7 @@ fsaCropAcreage$crop <- tolower(trimws(fsaCropAcreage$crop))
 
 # manual adjustments
 # Rice
-rice_sweet_idx <- fsaCropAcreage$crop == "rice  sweet"
+rice_sweet_idx <- fsaCropAcreage$crop %in% "rice  sweet"
 fsaCropAcreage$crop[rice_sweet_idx] <- "rice"
 fsaCropAcreage$fsa_crop_type[rice_sweet_idx] <- "sweet"
 
@@ -270,19 +273,20 @@ fsaCropAcreage$crop[idx] <- "rice"
 fsaCropAcreage$fsa_crop_type[idx] <- "temperate japonica"
 
 # calculates the percentage of rice acres that aren't long grain, short/medium grain, or temperate japonica
-idx <- !(fsaCropAcreage$fsa_crop_type %in% c("long grain", "short/medium grain", "temperate japonica")) & fsaCropAcreage$crop == "rice"
-sum(fsaCropAcreage$planted_acres[idx], na.rm = TRUE) / sum(fsaCropAcreage$planted_acres[fsaCropAcreage$crop == "rice"], na.rm = TRUE)
+idx <- !(fsaCropAcreage$fsa_crop_type %in% c("long grain", "short/medium grain", "temperate japonica")) & fsaCropAcreage$crop %in% "rice"
+sum(fsaCropAcreage$planted_acres[idx], na.rm = TRUE) / sum(fsaCropAcreage$planted_acres[fsaCropAcreage$crop %in% "rice"], na.rm = TRUE)
 
 # drop these rows (less than 1% of rice acres)
 fsaCropAcreage <- fsaCropAcreage[!idx, ]
+stopifnot(!anyNA(fsaCropAcreage$crop_yr), !anyNA(fsaCropAcreage$release_date))
 
 # Cotton
-cotton_els_idx <- fsaCropAcreage$crop == "cotton  els"
+cotton_els_idx <- fsaCropAcreage$crop %in% "cotton  els"
 fsaCropAcreage$crop[cotton_els_idx] <- "cotton"
 fsaCropAcreage$fsa_crop_type[cotton_els_idx] <- "extra long staple"
 fsaCropAcreage$fsa_crop_type <- gsub("els","extra long staple",fsaCropAcreage$fsa_crop_type)
 
-idx <- fsaCropAcreage$crop == "cotton  upland"
+idx <- fsaCropAcreage$crop %in% "cotton  upland"
 fsaCropAcreage$crop[idx] <- "cotton"
 fsaCropAcreage$fsa_crop_type[idx] <- "upland"
 
@@ -328,6 +332,13 @@ fsaCropAcreage$fsa_crop_type <- gsub("null",NA,fsaCropAcreage$fsa_crop_type)
 fsaCropAcreage$covered_commodity <- F
 fsaCropAcreage$covered_commodity[which(fsaCropAcreage$crop %in% covered_commodities)] <- T
 
+# export all releases before restricting the bundled datasets to current rows
+dir.create("./output", showWarnings = FALSE)
+fsaCropAcreage <- fsaCropAcreage %>% arrange(crop_yr, release_date, fips)
+saveRDS(fsaCropAcreage, "./output/fsaCropAcreage.rds", compress = "xz")
+
+fsaCropAcreage <- fsaCropAcreage %>% filter(current_release == T)
+
 # create a dataframe tracking the share of covered commodities by crop year to total acres
 covered_commodity_share <- fsaCropAcreage %>%
   group_by(crop_yr,state_cd,county_cd, fips) %>%
@@ -340,12 +351,6 @@ fsaCoveredCommodityShares <- dplyr::as_tibble(covered_commodity_share)
 
 # use the county level file in the package data folder
 usethis::use_data(fsaCoveredCommodityShares, overwrite = TRUE)
-
-
-# export fsaCropAcreage
-dir.create("./output", showWarnings = FALSE)
-saveRDS(fsaCropAcreage, "./output/fsaCropAcreage.rds", compress = "xz")
-
 
 
 # filter to expanded commodities only for the rest of the script

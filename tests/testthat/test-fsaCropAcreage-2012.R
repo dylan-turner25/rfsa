@@ -54,3 +54,20 @@ test_that("2012 acreage uses the final release and preserves crop classification
   expect_equal(sum(shares$cc_planted_acres),
                sum(acres_2012$planted_acres[acres_2012$covered_commodity]))
 })
+
+test_that("historical 2012 acreage flags only the latest release as current", {
+  skip_on_cran()
+  skip_if_offline()
+  tags <- tryCatch(rfsa:::acreage_release_tags(), error = function(e) character())
+  if (!length(tags)) skip("No acreage releases can be listed.")
+  acres_2012 <- get_fsa_crop_acreage(year = 2012, version = tags[1L], releases = "all")
+  if (length(unique(acres_2012$release_date)) <= 1L) {
+    skip("Published acreage version contains only the final 2012 release.")
+  }
+
+  current_dates <- unique(acres_2012$release_date[acres_2012$current_release %in% TRUE])
+  expect_length(current_dates, 1L)
+  expect_equal(current_dates, max(acres_2012$release_date))
+  expect_equal(acres_2012$current_release,
+               acres_2012$release_date == max(acres_2012$release_date))
+})

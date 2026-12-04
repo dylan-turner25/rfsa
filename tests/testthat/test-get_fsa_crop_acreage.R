@@ -11,10 +11,48 @@ mock_acreage_cache <- function(env = parent.frame()) {
   cache
 }
 
-cache_acreage_fixture <- function(cache, tag) {
+cache_acreage_fixture <- function(cache, tag, fixture = acreage_fixture()) {
   dir.create(file.path(cache, tag), recursive = TRUE)
-  saveRDS(acreage_fixture(), file.path(cache, tag, "fsaCropAcreage.rds"))
+  saveRDS(fixture, file.path(cache, tag, "fsaCropAcreage.rds"))
 }
+
+test_that("release selection defaults to current rows and combines with year and state", {
+  cache <- mock_acreage_cache()
+  on.exit(unlink(cache, recursive = TRUE), add = TRUE)
+  fixture <- data.frame(
+    crop_yr = c(2025, 2025, 2025, 2025, 2026),
+    state = c("north dakota", "iowa", "north dakota", "iowa", "north dakota"),
+    planted_acres = c(10, 20, 12, 24, 15),
+    release_date = as.Date(c("2025-09-01", "2025-09-01", "2026-01-01",
+                             "2026-01-01", "2026-11-01")),
+    current_release = c(FALSE, FALSE, TRUE, TRUE, TRUE)
+  )
+  cache_acreage_fixture(cache, "acreage-2026-12-01", fixture)
+  local_mocked_bindings(acreage_release_tags = function() stop("network called"),
+                        acreage_download = function(...) stop("network called"), .package = "rfsa")
+
+  current <- dplyr::as_tibble(fixture[fixture$current_release, ])
+  expect_equal(get_fsa_crop_acreage(version = "2026-12-01"), current)
+  expect_equal(get_fsa_crop_acreage(version = "2026-12-01", releases = "current"), current)
+  expect_equal(get_fsa_crop_acreage(version = "2026-12-01", releases = "all"),
+               dplyr::as_tibble(fixture))
+  expect_equal(get_fsa_crop_acreage(year = 2025, state = "ND", version = "2026-12-01")$planted_acres,
+               12)
+  expect_equal(get_fsa_crop_acreage(year = 2025, state = "ND", version = "2026-12-01",
+                                  releases = "all")$planted_acres, c(10, 12))
+  expect_error(get_fsa_crop_acreage(releases = "invalid"), "'arg' should be one of")
+})
+
+test_that("current selection leaves legacy fixtures without a release flag unfiltered", {
+  cache <- mock_acreage_cache()
+  on.exit(unlink(cache, recursive = TRUE), add = TRUE)
+  cache_acreage_fixture(cache, "acreage-2026-11-19")
+  local_mocked_bindings(acreage_release_tags = function() stop("network called"),
+                        acreage_download = function(...) stop("network called"), .package = "rfsa")
+  expect_equal(get_fsa_crop_acreage(version = "2026-11-19"), dplyr::as_tibble(acreage_fixture()))
+  expect_equal(get_fsa_crop_acreage(version = "2026-11-19", releases = "all"),
+               dplyr::as_tibble(acreage_fixture()))
+})
 
 test_that("release discovery excludes other releases and sorts dates, once per session", {
   calls <- 0L

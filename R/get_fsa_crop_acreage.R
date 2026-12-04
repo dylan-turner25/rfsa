@@ -6,7 +6,13 @@
 #' tags are retained. If release discovery or downloading fails, `"latest"`
 #' uses the newest cached tag with a message.
 #'
-#' Coverage begins in 2012, using the final January 2013 release for that year.
+#' Versions from `acreage-2026-12` onward contain in-season releases for each
+#' crop year (several per year); older version tags hold only the final release
+#' for each crop year. By default, only the latest release for each crop year
+#' is returned. Summing acres with `releases = "all"` double counts unless
+#' grouped by `release_date`.
+#'
+#' Coverage begins in 2012, with the final release for that year in January 2013.
 #' FSA's Not Planted category was available in 2011 and 2012 only; its values
 #' are preserved without reallocating them to planted acres. This affects
 #' comparisons of planted acreage and covered-commodity shares across years.
@@ -14,6 +20,9 @@
 #' @param year Optional crop year or vector of crop years, matched to `crop_yr`.
 #' @param state Optional state name, abbreviation, or numeric FIPS code.
 #' @param version `"latest"`, a date (`"YYYY-MM-DD"`), or a full acreage tag.
+#' @param releases `"current"` (default) returns rows flagged `current_release`;
+#'   `"all"` returns every release. If `current_release` is absent, `"current"`
+#'   returns the data without filtering releases.
 #' @return A tibble of all-crop acreage, retaining the source columns. These
 #'   include numeric `fips`, `state_cd`, `county_cd`, `crop_cd`, and `crop_yr`;
 #'   character `state`, `county`, `crop`, `fsa_crop_type`, `intended_use`, and
@@ -27,9 +36,12 @@
 #' @examples
 #' \dontrun{
 #' get_fsa_crop_acreage(year = 2026, state = "ND")
+#' get_fsa_crop_acreage(year = 2025, releases = "all")
 #' get_fsa_crop_acreage(version = "2026-11-10")
 #' }
-get_fsa_crop_acreage <- function(year = NULL, state = NULL, version = "latest") {
+get_fsa_crop_acreage <- function(year = NULL, state = NULL, version = "latest",
+                               releases = c("current", "all")) {
+  releases <- match.arg(releases)
   if (!is.character(version) || length(version) != 1L || is.na(version)) {
     stop("version must be 'latest', YYYY-MM-DD, or acreage-YYYY-MM-DD.")
   }
@@ -85,6 +97,9 @@ get_fsa_crop_acreage <- function(year = NULL, state = NULL, version = "latest") 
     value <- readRDS(path)
   }
   value <- dplyr::as_tibble(value)
+  if (releases == "current" && "current_release" %in% names(value)) {
+    value <- dplyr::filter(value, .data$current_release)
+  }
   if (!is.null(year)) value <- dplyr::filter(value, .data$crop_yr %in% year)
   if (!is.null(state)) {
     state_name <- acreage_state_name(state)

@@ -550,7 +550,9 @@
 #' including all crops, see \code{\link{get_fsa_crop_acreage}()}.
 #'
 #' Coverage begins with crop year 2012 and uses the latest release for each crop
-#' year. The 2012 observations use the final January 2013 release. See
+#' year. Earlier releases are available via
+#' \code{\link{get_fsa_crop_acreage}(releases = "all")}.
+#' The 2012 observations use the final January 2013 release. See
 #' \code{\link{get_fsa_crop_acreage}()} for the historical reporting-category caveat. The covered
 #' commodity classification does not imply that ARC/PLC operated before 2014.
 #'
