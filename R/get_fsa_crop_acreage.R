@@ -6,9 +6,10 @@
 #' tags are retained. If release discovery or downloading fails, `"latest"`
 #' uses the newest cached tag with a message.
 #'
-#' Versions from `acreage-2026-12` onward contain in-season releases for each
-#' crop year (several per year); older version tags hold only the final release
-#' for each crop year. By default, only the latest release for each crop year
+#' Versions from `acreage-2026-11-10` onward contain FSA's in-season releases
+#' for each crop year (several per year). A copy of `acreage-2026-11-10` cached
+#' before 2026-12-04 holds only the final release for each crop year; delete it
+#' from the cache directory to download the full version. By default, only the latest release for each crop year
 #' is returned. Summing acres with `releases = "all"` double counts unless
 #' grouped by `release_date`.
 #'
